@@ -58,6 +58,22 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
 
+### Question sets (Week 11)
+
+These endpoints use the temporary `X-Demo-User` header. A host may manage only
+question sets they own.
+
+| Method | Path | Who may call it | Success |
+|---|---|---|---|
+| POST | /question-sets | HOST | 201 |
+| GET | /question-sets | HOST | 200 |
+| GET | /question-sets/{id} | Owning HOST | 200 |
+| PATCH | /question-sets/{id} | Owning HOST | 200 |
+| DELETE | /question-sets/{id} | Owning HOST | 204 (409 if used by a game) |
+
+Seeded Week 11 test accounts: `2099-0001` (HOST), `2099-0002` (HOST),
+`2099-1001` (PLAYER).
+
 ## What "completed" means in my game
 
 [One or two sentences: when does a player count as having completed a game? For example: "A player completed the game when they answered every question, even if some answers were wrong or timed out."]
