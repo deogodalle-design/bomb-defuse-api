@@ -47,6 +47,21 @@ npm run dev
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | 64-character random hex | Signs login tokens. Never commit the real value. |
+| JWT_EXPIRES_IN | 1h | Login token lifetime. |
+| CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
+
+## Demo accounts
+
+| School ID | Role | Password |
+|---|---|---|
+| 2099-0001 | HOST | BombPass123! |
+| 2099-0002 | ADMIN | BombPass123! |
+| 2099-1001 | PLAYER | BombPass123! |
+| 2099-1002 | PLAYER | BombPass123! |
+| 2099-1003 | PLAYER | BombPass123! |
+| 2099-1004 | PLAYER | BombPass123! |
+| 2099-1005 | PLAYER | BombPass123! |
 
 ## Endpoints (Hub Contract v1.2)
 
@@ -57,6 +72,22 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+
+### Question sets (Week 11)
+
+These endpoints require a JWT bearer token. A host may manage only question
+sets they own.
+
+| Method | Path | Who may call it | Success |
+|---|---|---|---|
+| POST | /question-sets | HOST | 201 |
+| GET | /question-sets | HOST | 200 |
+| GET | /question-sets/{id} | Owning HOST | 200 |
+| PATCH | /question-sets/{id} | Owning HOST | 200 |
+| DELETE | /question-sets/{id} | Owning HOST | 204 (409 if used by a game) |
+
+Seeded Week 11 test accounts: `2099-0001` (HOST), `2099-0002` (HOST),
+`2099-1001` (PLAYER).
 
 ## What "completed" means in my game
 
