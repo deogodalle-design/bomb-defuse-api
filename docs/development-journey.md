@@ -59,6 +59,8 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Changes to my design set: none; deployment and documentation expose the endpoints already implemented.
 - What I would explain to a classmate: OpenAPI describes the API contract, while Swagger UI executes requests against the running server.
 
+Deployment evidence: `https://bomb-defuse-api.onrender.com/api/v1` answers `/health` with `"database":"up"` and `/game-info` identifies `deogodalle-design`.
+
 ## M6 · The SE1 portfolio and the release
 
 ## M7 · The Test Report

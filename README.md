@@ -8,6 +8,14 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
+Live API: https://bomb-defuse-api.onrender.com/api/v1
+
+API documentation: https://bomb-defuse-api.onrender.com/api/v1/docs/
+
+## Deploying to Render
+
+The service uses the Render Blueprint in `render.yaml`. Render runs migrations and creates the initial admin account at startup with `npm run start:render`. Set `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` in the Render environment. The free database is not permanent, and uploaded files are not persistent.
+
 ## Tech stack
 
 | Layer | Tool |
