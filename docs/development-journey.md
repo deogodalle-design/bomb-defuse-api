@@ -16,8 +16,26 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Authentication proves who is calling, authorization decides what that account may do, and JWT plus bcrypt keep identity verification separate from password storage.
 
 ## M2 · The question bank
+- Dates worked: Dec 9, 2026 · Time spent: in progress
+- Goal: Complete the paginated question bank with nested questions, ownership, transactions and safe cover uploads.
+- What I built: question and answer models, question-set pagination/search/include, nested question routes and a cover upload route.
+- Evidence: branch `feature/question-bank`; official check line I passes with 77 collection requests.
+- Problem I hit: The M1 PostgreSQL schema and the merged history needed the newer Week 11 migrations kept without duplicate legacy migrations.
+- How I solved it: I removed only the superseded duplicate migration set and added focused M2 migration fields and constraints.
+- Decision I made and why: Questions use `choice_a` through `choice_d` with `correct_index`; this keeps four-choice validation explicit and avoids a separate choices table.
+- Changes to my design set: added `cover_picture`, while retaining nested question content and four-choice questions.
+- What I would explain to a classmate: Offset pagination limits and skips rows, allow-listed sorting prevents SQL injection, and transactions make question writes all-or-nothing.
 
 ## M3 · Gameplay
+- Dates worked: Dec 9, 2026 · Time spent: in progress
+- Goal: Run timed games, server-scored answers and leaderboards end to end.
+- What I built: session create/join/start/advance/close routes, current-question route, answer transaction, leaderboard and the played-game Postman flow.
+- Evidence: official check line J finds a closed game with two completed players; Newman reports 77 requests and 79 assertions, all passing.
+- Problem I hit: Final-position advancement and an old array-only Postman assertion did not match the M2/M3 behavior.
+- How I solved it: I added a final-position guard that returns `NO_MORE_QUESTIONS` and updated the collection to test the paginated list envelope.
+- Decision I made and why: Completion means answering all five questions correctly, so `defuse_progress` increments only for correct answers.
+- Changes to my design set: added `current_position` and `question_started_at` to game sessions, plus the unique `(player_id, question_id)` answer rule.
+- What I would explain to a classmate: The server measures elapsed time and choice correctness; a client can send neither the correct answer nor the score.
 
 ## M4 · Automated tests and server preparation
 

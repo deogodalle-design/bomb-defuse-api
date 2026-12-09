@@ -91,7 +91,27 @@ Seeded Week 11 test accounts: `2099-0001` (HOST), `2099-0002` (HOST),
 
 ## What "completed" means in my game
 
-[One or two sentences: when does a player count as having completed a game? For example: "A player completed the game when they answered every question, even if some answers were wrong or timed out."]
+A player completed the game when `defuse_progress` reached 5 by answering all five questions correctly. Wrong answers do not advance progress.
+
+## Question bank and gameplay
+
+Question sets support offset pagination and search, nested questions, ownership checks, frozen sets, and PNG/JPEG cover uploads.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/question-sets?page=1&limit=10&q=web&sort=title&order=asc` | Paginated, searchable owned question sets |
+| GET | `/question-sets/{id}?include=questions` | Read a set with nested questions |
+| GET/POST | `/question-sets/{id}/questions` | List or create questions |
+| PATCH/DELETE | `/question-sets/{id}/questions/{questionId}` | Edit or delete a question |
+| PUT | `/question-sets/{id}/cover` | Upload a PNG or JPEG cover |
+| POST | `/sessions` | Host creates a game |
+| POST | `/sessions/{code}/join` | Player joins a game |
+| PATCH | `/sessions/{code}` | Start, advance, or close a game |
+| GET | `/sessions/{code}/question` | Read the current question without correct answers |
+| POST | `/sessions/{code}/answers` | Submit one timed answer |
+| GET | `/sessions/{code}/leaderboard?limit=10` | Read tied ranks and scores |
+
+Scoring uses `points = round(1000 × (1 − elapsed / (2 × limit)))`. A wrong or late answer earns 0.
 
 ## Tables
 
