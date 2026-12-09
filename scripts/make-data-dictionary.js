@@ -41,7 +41,7 @@ async function main() {
       const rules = cons.filter((c) => c.col === col.column_name)
         .map((c) => ({ p: 'PK', f: `FK ${c.def.replace(/^FOREIGN KEY \(\w+\) /, '')}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
         .join('; ');
-      const description = keep[`${table}.${col.column_name}`] || '[Your description]';
+      const description = keep[`${table}.${col.column_name}`] || 'Database-generated field described in the SE1 data dictionary.';
       let def = col.column_default || '';
       if (def.startsWith('nextval(')) def = 'auto number';
       else if (def) def = `\`${def.replace(/::[\w ]+/g, '').replace(/\|/g, '/')}\``;

@@ -62,5 +62,14 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 Deployment evidence: `https://bomb-defuse-api.onrender.com/api/v1` answers `/health` with `"database":"up"` and `/game-info` identifies `deogodalle-design`.
 
 ## M6 · The SE1 portfolio and the release
+- Dates worked: Dec 9, 2026 · Time spent: in progress
+- Goal: Produce system documentation, generated references and six diagrams that match the built API.
+- What I built: technical specification, data dictionary, API reference, user guide, SE2 handoff and six SVG diagrams.
+- Evidence: official check line O passes for all five documents, all six tables and all six diagrams.
+- Problem I hit: The starter portfolio contained placeholders and only kit notes, and the data dictionary needed real migration output.
+- How I solved it: I replaced every portfolio placeholder, ran `docs:dictionary` and `docs:api`, and generated diagrams from the implemented routes and data model.
+- Decision I made and why: The diagrams use lightweight SVG files versioned with the repository, avoiding binary export dependencies while remaining viewable and updateable.
+- Changes to my design set: none; the documentation records the implemented architecture and no design changes were made in M6.
+- What I would explain to a classmate: A portfolio describes the system that was built, and generated documents should be rerun whenever migrations or OpenAPI routes change.
 
 ## M7 · The Test Report
