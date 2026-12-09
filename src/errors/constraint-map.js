@@ -21,4 +21,9 @@ module.exports = {
     code: 'EMAIL_TAKEN',
     message: 'That email is already registered.',
   },
+  uq_player_question_answer: {
+    status: 409,
+    code: 'ANSWER_ALREADY_SUBMITTED',
+    message: 'One answer per player per question is allowed.',
+  },
 };
