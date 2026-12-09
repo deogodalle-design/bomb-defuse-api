@@ -50,6 +50,8 @@ npm run dev
 | JWT_SECRET | 64-character random hex | Signs login tokens. Never commit the real value. |
 | JWT_EXPIRES_IN | 1h | Login token lifetime. |
 | CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
+| DATABASE_URL | (Render-provided) | Optional production PostgreSQL connection URL. |
+| DB_SSL | false | Set true to require SSL for DATABASE_URL connections. |
 
 ## Demo accounts
 
