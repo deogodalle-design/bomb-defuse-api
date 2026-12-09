@@ -1,10 +1,10 @@
 # Bomb Defuse API
 
-Backend API for Bomb Defuse, a tournament game for the SorSU Bulan Campus library.
+Backend API for **Bomb defuse**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: Emmanuel Polo (deogodalle), BSCS 3-1
-- Group and game concept: Group 9 Bomb Defuse
+- Developer: Emmanuel Godalle Polo (deogodalle), BSCS 3-1
+- Group and game concept: group 9 Bomb defuse
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
@@ -57,6 +57,22 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+
+### Question sets (Week 11)
+
+These endpoints use the temporary `X-Demo-User` header. A host may manage only
+question sets they own.
+
+| Method | Path | Who may call it | Success |
+|---|---|---|---|
+| POST | /question-sets | HOST | 201 |
+| GET | /question-sets | HOST | 200 |
+| GET | /question-sets/{id} | Owning HOST | 200 |
+| PATCH | /question-sets/{id} | Owning HOST | 200 |
+| DELETE | /question-sets/{id} | Owning HOST | 204 (409 if used by a game) |
+
+Seeded Week 11 test accounts: `2099-0001` (HOST), `2099-0002` (HOST),
+`2099-1001` (PLAYER).
 
 ## What "completed" means in my game
 
