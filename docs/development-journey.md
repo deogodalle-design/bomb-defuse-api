@@ -49,6 +49,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Unit tests isolate one rule quickly, HTTP tests pass through middleware/controllers/services, and coverage measures which lines ran rather than correctness.
 
 ## M5 · API documentation and deployment
+- Dates worked: Dec 9, 2026 · Time spent: in progress
+- Goal: Publish OpenAPI 3 documentation and prepare a live Render deployment.
+- What I built: public `/openapi.json` and `/docs/` routes, a 24-operation Bomb Defuse OpenAPI document, Swagger UI and an HTTP documentation test.
+- Evidence: official check line M passes; 29 Jest tests pass.
+- Problem I hit: The kit documentation routes were not mounted, and the starter spec still contained placeholder title and game paths.
+- How I solved it: I mounted docs before the JWT guard, replaced the starter document with real routes, and enabled `docs.api.test.js`.
+- Decision I made and why: Swagger is public while protected endpoints keep bearerAuth and account roles documented, accepting minor exposure of route names while protecting execution behind JWTs.
+- Changes to my design set: none; deployment and documentation expose the endpoints already implemented.
+- What I would explain to a classmate: OpenAPI describes the API contract, while Swagger UI executes requests against the running server.
 
 ## M6 · The SE1 portfolio and the release
 
