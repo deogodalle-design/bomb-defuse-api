@@ -3,7 +3,7 @@
 # Change the two "name" values: they become part of your public address.
 services:
   - type: web
-    name: CHANGE-ME-yourgame-yourname
+    name: bomb-defuse-emmanuel
     runtime: node
     plan: free
     region: singapore
@@ -15,7 +15,7 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: CHANGE-ME-yourgame-yourname-db
+          name: bomb-defuse-emmanuel-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
@@ -35,5 +35,5 @@ databases:
   - name: CHANGE-ME-yourgame-yourname-db
     plan: free
     region: singapore
-    databaseName: CHANGE_ME_your_game_slug
+    databaseName: bomb_defuse_emmanuel
     ipAllowList: []          # only services inside Render may connect
