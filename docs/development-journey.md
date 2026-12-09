@@ -38,6 +38,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: The server measures elapsed time and choice correctness; a client can send neither the correct answer nor the score.
 
 ## M4 · Automated tests and server preparation
+- Dates worked: Dec 9, 2026 · Time spent: in progress
+- Goal: Prepare the API for Render and prove the modules with unit and HTTP tests.
+- What I built: Render URL/SSL database configuration, `start:render`, isolated `_test` database setup, Jest configuration, unit tests and Supertest HTTP tests.
+- Evidence: 26 Jest tests pass; coverage reports 74.55% lines.
+- Problem I hit: The test setup's demo password did not match the new password seeder.
+- How I solved it: I changed the shared test helper to `BombPass123!` and configured Jest to rebuild the `_test` database for every run.
+- Decision I made and why: Kept `sequelize-cli` in dependencies and Jest/Supertest as development dependencies, so Render can migrate while local builds retain test tooling.
+- Changes to my design set: none; deployment and test configuration cover the existing architecture.
+- What I would explain to a classmate: Unit tests isolate one rule quickly, HTTP tests pass through middleware/controllers/services, and coverage measures which lines ran rather than correctness.
 
 ## M5 · API documentation and deployment
 
