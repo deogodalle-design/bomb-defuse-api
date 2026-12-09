@@ -2,7 +2,14 @@
 // Values come from .env - nothing secret is written in this file.
 const env = require('./env');
 
-const settings = {
+const settings = env.databaseUrl ? {
+  url: env.databaseUrl,
+  dialect: 'postgres',
+  logging: false,
+  seederStorage: 'sequelize',
+  dialectOptions: env.dbSsl ? { ssl: { require: true, rejectUnauthorized: false } } : {},
+  pool: { max: 10, min: 0, idle: 10000 },
+} : {
   username: env.db.user,
   password: env.db.password,
   database: env.db.name,
