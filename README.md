@@ -115,6 +115,16 @@ Question sets support offset pagination and search, nested questions, ownership 
 
 Scoring uses `points = round(1000 × (1 − elapsed / (2 × limit)))`. A wrong or late answer earns 0.
 
+## How to run the tests
+
+```bash
+npm test
+npm run test:coverage
+npm run check
+```
+
+Jest tests use the isolated `<DB_NAME>_test` PostgreSQL database. HTTP tests run through Supertest and never use the development database.
+
 ## Tables
 
 [List your tables, one line each, in the order of your migrations.]
