@@ -133,6 +133,15 @@ npm run check
 
 Jest tests use the isolated `<DB_NAME>_test` PostgreSQL database. HTTP tests run through Supertest and never use the development database.
 
+## SE1 portfolio
+
+- [Technical specification](docs/technical-spec.md)
+- [Data dictionary](docs/data-dictionary.md)
+- [API reference](docs/api-reference.md)
+- [User guide](docs/user-guide.md)
+- [SE2 handoff](docs/se2-handoff.md)
+- [Development journey](docs/development-journey.md)
+
 ## Tables
 
 [List your tables, one line each, in the order of your migrations.]

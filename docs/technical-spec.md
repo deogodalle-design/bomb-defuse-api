@@ -1,58 +1,60 @@
-# Technical specification: [Your Game Title] API
+# Technical specification: Bomb Defuse API
 
-Version [x.y.z], SE1 final build. Developer: [Your full name] ([your GitHub username]), BSCS [3-1 or 3-2]. Group: [Group name].
+Version 1.0.0, SE1 final build. Developer: Emmanuel Godalle Polo (deogodalle), BSCS 3-1. Group: 9 Bomb Defuse.
 
 ## 1. Purpose and scope
 
-[Your description: what the game is, who plays it, who hosts it, what the Library Game Hub reads. Say what SE1 covers (the backend) and what SE2 will add (the frontend).]
+Bomb Defuse is a multiplayer trivia game for the campus library. Hosts create question sets and run games; players join with a six-digit code, answer timed questions and see rankings. The Library Game Hub reads closed-game results through `GET /results`. SE1 implements the API, database, authentication and tests; SE2 will add the browser or mobile frontend.
 
 ## 2. Architecture
 
-![Architecture](diagrams/architecture.png)
+![Architecture](diagrams/architecture.svg)
 
-[Your description: the path of one request through your middleware and layers.]
+For a gameplay request, Express applies helmet, CORS and JSON parsing, then routes the URL through `src/routes`. JWT middleware identifies the account. Validators reject malformed input, controllers shape HTTP responses, services enforce game rules and repositories/Sequelize access PostgreSQL.
 
 | Layer | Folder | Responsibility | Never |
 |---|---|---|---|
-| Routes | `src/routes` | [Your description] | [Your description] |
-| Validators | `src/validators` | [Your description] | [Your description] |
-| Controllers | `src/controllers` | [Your description] | [Your description] |
-| Services | `src/services` | [Your description] | [Your description] |
-| Repositories | `src/repositories` | [Your description] | [Your description] |
-| Models | `src/models` | [Your description] | [Your description] |
+| Routes | `src/routes` | Maps HTTP methods and paths | Direct database access or business decisions |
+| Validators | `src/validators` | Express-validator input rules | Business authorization |
+| Controllers | `src/controllers` | Reads matched input and sends the HTTP envelope | Data-rule implementation |
+| Services | `src/services` | Ownership, state, scoring and transaction rules | Raw SQL or HTTP formatting |
+| Repositories | `src/repositories` | Focused ORM queries | Authorization or HTTP behavior |
+| Models | `src/models` | Sequelize table and association metadata | Migration constraints |
 
 ## 3. Data
 
-[Your description: how many tables, and a link to data-dictionary.md.]
+The database has six business tables: `users`, `question_sets`, `questions`, `game_sessions`, `players`, and `answers`. Column-level details are recorded in `data-dictionary.md`.
 
-![ERD](diagrams/erd.png)
+![ERD](diagrams/erd.svg)
 
-[Your description: the rules your database enforces by itself (UNIQUE, CHECK, foreign keys) and which code each becomes in constraint-map.js.]
+Foreign keys protect parent/child relationships, UNIQUE constraints prevent duplicate seats and duplicate player answers, and CHECK constraints validate roles, statuses, scores and choice indexes. Sequelize/database errors are translated through `src/errors/constraint-map.js` into stable `409` codes.
 
 ## 4. Security
 
 | Concern | Decision |
 |---|---|
-| Passwords | [Your description] |
-| Login and tokens | [Your description] |
-| Roles | [Your description] |
-| Input | [Your description] |
-| Your game's trust boundary | [Your description: what the server decides instead of the client] |
-| Browsers (CORS) | [Your description] |
-| The Hub | [Your description] |
+| Passwords | bcrypt cost 10 hashes; plaintext passwords and hashes are never returned |
+| Login and tokens | HS256 JWT, signed by `JWT_SECRET`, with `/auth/me` reloading fresh account state |
+| Roles | `requireUser()` implements PLAYER, HOST and ADMIN route authorization |
+| Input | Express-validator allow-lists fields and constrains lengths, integers and enums |
+| Trust boundary | The server stores `question_started_at`, measures elapsed time, checks the current question and calculates points |
+| Browsers (CORS) | Helmet sets secure headers; CORS allows only origins from `CORS_ORIGINS` |
+| The Hub | `/results` requires `X-Hub-Key`; no Hub key reveals nothing to callers |
 
 ## 5. Quality
 
-[Your description: number of Jest tests (unit and HTTP), line coverage, the Postman run (requests and tests), the automatic check.]
+The API has 29 Jest tests across unit and Supertest HTTP suites. Coverage is 76.37% lines. The Newman collection has 77 requests and 79 assertions with 0 failures. The repository check keeps milestones A through O measurable.
 
 ## 6. Deployment
 
-[Your description: Render web service and database, the start command, the live address, the free-plan limits.]
+Render hosts the Node service and PostgreSQL database. Production migrations and the initial admin run through `npm run start:render`. The live address is `https://bomb-defuse-api.onrender.com/api/v1`. Free services sleep, uploads have no persistent disk and the free PostgreSQL instance is temporary.
 
 ## 7. Decisions and their reasons
 
 | Decision | Reason | Alternative not taken |
 |---|---|---|
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
+| Four fixed choice columns | Fast reads and simple validation | A normalized choice table |
+| JWT bearer authentication | Stateless account identity | Server sessions |
+| bcrypt cost 10 | Slows password guessing | Plain text or fast hashes |
+| Server-side timed scoring | Prevents client manipulation | Trusting submitted points |
+| Sequelize transactions | Answers and score increments commit together | Independent writes |
