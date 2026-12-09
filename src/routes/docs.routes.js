@@ -10,10 +10,10 @@ const pkg = require('../../package.json');
 
 // Written by hand in src/docs/openapi.yaml, read ONCE when the API starts.
 const spec = YAML.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'openapi.yaml'), 'utf8'));
-spec.info.version = pkg.version;       // one version number, kept in package.json
+spec.info.version = pkg.version;
 
 const router = Router();
 router.get('/openapi.json', (req, res) => res.json(spec));
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'AklatArena API docs' }));
+router.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, { customSiteTitle: 'Bomb Defuse API docs' }));
 
 module.exports = router;

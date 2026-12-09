@@ -1,314 +1,524 @@
-# Week 15 kit: starter OpenAPI document. The Hub Contract and account endpoints are written for you.
-# Replace every CHANGE_ME, then add one entry under paths for EVERY endpoint of your game
-# (the check needs at least 15 operations, each with a summary and its responses).
 openapi: 3.0.3
 info:
-  title: CHANGE_ME Your Game API
+  title: Bomb Defuse API
   version: 1.0.0
   description: >
-    CHANGE_ME: one paragraph about your game. Implements Hub Contract v1.3. Every error answers { "error": { "code",
-    "message" } }.
-
-
-    Log in with POST /auth/login, then click Authorize and paste the token.
+    Authentication, question-bank, timed gameplay and Library Game Hub result API
+    for the Bomb Defuse game.
   contact:
-    name: CHANGE_ME your name (your GitHub username)
+    name: Emmanuel Godalle Polo
 servers:
   - url: /api/v1
-    description: This server
+    description: Current API server
 tags:
   - name: Hub Contract
-    description: The endpoints every game provides to the Library Game Hub
   - name: Accounts
+  - name: Users
+  - name: Question Sets
+  - name: Questions
+  - name: Gameplay
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: The token from POST /auth/login
     hubKey:
       type: apiKey
       in: header
       name: X-Hub-Key
-      description: The key the Library Game Hub sends
-  responses:
-    BadRequest:
-      description: The request is malformed (a field, the URL or the JSON itself)
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-          example:
-            error:
-              code: VALIDATION_FAILED
-              message: title must be 3 to 150 characters long
-              details:
-                - field: title
-                  message: title must be 3 to 150 characters long
-    Unauthorized:
-      description: No login, or the token is not valid
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-          example:
-            error:
-              code: AUTH_REQUIRED
-              message: "Log in first: send the header Authorization: Bearer <token>."
-    Forbidden:
-      description: Logged in, but not allowed to do this
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-          example:
-            error:
-              code: FORBIDDEN
-              message: This question set belongs to another host.
-    NotFound:
-      description: That thing does not exist
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-    Conflict:
-      description: Well formed and allowed, but it clashes with the current state
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
   schemas:
     Error:
       type: object
-      required:
-        - error
+      required: [error]
       properties:
         error:
           type: object
-          required:
-            - code
-            - message
+          required: [code, message]
           properties:
-            code:
-              type: string
-              example: VALIDATION_FAILED
-            message:
-              type: string
+            code: { type: string }
+            message: { type: string }
             details:
               type: array
               items:
                 type: object
                 properties:
-                  field:
-                    type: string
-                  message:
-                    type: string
+                  field: { type: string }
+                  message: { type: string }
     User:
       type: object
       properties:
-        user_id:
-          type: integer
-          example: 1
-        school_id:
-          type: string
-          example: 2099-0001
-        full_name:
-          type: string
-          example: Maria Ong
-        email:
-          type: string
-          format: email
-        role:
-          type: string
-          enum:
-            - PLAYER
-            - HOST
-            - ADMIN
-    Meta:
+        user_id: { type: integer }
+        school_id: { type: string }
+        full_name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [PLAYER, HOST, ADMIN] }
+    QuestionSet:
       type: object
       properties:
-        page:
-          type: integer
-          example: 1
-        limit:
-          type: integer
-          example: 10
-        total:
-          type: integer
-          example: 23
-        pages:
-          type: integer
-          example: 3
+        question_set_id: { type: integer }
+        host_id: { type: integer }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        cover_picture: { type: string, nullable: true }
+    Question:
+      type: object
+      properties:
+        question_id: { type: integer }
+        question_set_id: { type: integer }
+        question_text: { type: string }
+        choice_a: { type: string }
+        choice_b: { type: string }
+        choice_c: { type: string }
+        choice_d: { type: string }
+        correct_index: { type: integer, minimum: 0, maximum: 3 }
+  responses:
+    BadRequest:
+      description: Validation failure
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: The caller is authenticated but not authorized
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: The requested resource does not exist
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: The request conflicts with current state
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
 paths:
   /health:
     get:
-      tags:
-        - Hub Contract
-      summary: Is the API up, and can it reach the database?
+      tags: [Hub Contract]
+      summary: Check API and database health
       responses:
-        "200":
-          description: Up
-          content:
-            application/json:
-              example:
-                status: ok
-                service: aklat-arena-api
-                version: 1.4.0
-                database: up
-                uptime_seconds: 42
-                timestamp: 2026-11-25T02:00:00.000Z
-        "503":
-          description: The database cannot be reached
+        "200": { description: API and database are healthy }
+        "503": { description: Database is unavailable }
   /game-info:
     get:
-      tags:
-        - Hub Contract
-      summary: What the Hub shows about this game
+      tags: [Hub Contract]
+      summary: Read the Bomb Defuse game card
       responses:
-        "200":
-          description: The game card
-          content:
-            application/json:
-              example:
-                slug: your-game-slug
-                name: Your Game
-                team: Your group (3-1)
-                developer: your-github-username
-                description: One sentence.
-                min_players: 2
-                max_players: 60
-                version: 1.0.0
+        "200": { description: Game information }
   /results:
     get:
-      tags:
-        - Hub Contract
-      summary: Finished games, every player, and the podium (rule 7)
-      security:
-        - hubKey: []
+      tags: [Hub Contract]
+      summary: Read finished games for the Library Game Hub
+      security: [{ hubKey: [] }]
       parameters:
         - name: since
           in: query
-          description: Only games that ended after this date and time
-          schema:
-            type: string
-            format: date-time
+          schema: { type: string, format: date-time }
       responses:
-        "200":
-          description: The finished games
-          oldest first: null
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          description: The X-Hub-Key header is missing or wrong
+        "200": { description: Finished games grouped by session }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /auth/register:
     post:
-      tags:
-        - Accounts
-      summary: Create a PLAYER account
-      description: A role in the body is ignored. Admins promote hosts with PATCH /users/{id}/role.
+      tags: [Accounts]
+      summary: Register a PLAYER account
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-                - school_id
-                - full_name
-                - email
-                - password
+              required: [school_id, full_name, email, password]
               properties:
-                school_id:
-                  type: string
-                  pattern: ^\d{4}-\d{4}$
-                  example: 2099-3001
-                full_name:
-                  type: string
-                  minLength: 2
-                  maxLength: 100
-                  example: Nina Cruz
-                email:
-                  type: string
-                  format: email
-                  example: nina@aklatarena.test
-                password:
-                  type: string
-                  minLength: 8
-                  maxLength: 72
-                  description: At least one letter and one number
-                  example: Libro-2026
+                school_id: { type: string, pattern: "^[0-9]{4}-[0-9]{4}$" }
+                full_name: { type: string, minLength: 2, maxLength: 100 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 72 }
       responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  user:
-                    $ref: "#/components/schemas/User"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "409":
-          description: SCHOOL_ID_TAKEN or EMAIL_TAKEN
+        "201": { description: Account created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /auth/login:
     post:
-      tags:
-        - Accounts
-      summary: School ID and password in, a token out
+      tags: [Accounts]
+      summary: Exchange school ID and password for a JWT
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-                - school_id
-                - password
+              required: [school_id, password]
               properties:
-                school_id:
-                  type: string
-                  example: 2099-0001
-                password:
-                  type: string
-                  example: Aklat-Demo-2026
+                school_id: { type: string }
+                password: { type: string }
       responses:
-        "200":
-          description: Logged in
-          content:
-            application/json:
-              example:
-                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.sig
-                token_type: Bearer
-                expires_in: 1h
-                user:
-                  user_id: 1
-                  school_id: 2099-0001
-                  full_name: Maria Ong
-                  email: maria.ong@aklatarena.test
-                  role: HOST
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "401":
-          description: INVALID_CREDENTIALS
-          the same answer for an unknown school ID and a wrong password: null
+        "200": { description: Login succeeds }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /auth/me:
     get:
-      tags:
-        - Accounts
-      summary: The account of the token
-      security:
-        - bearerAuth: []
+      tags: [Accounts]
+      summary: Read the current account
+      security: [{ bearerAuth: [] }]
       responses:
-        "200":
-          description: The account
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  user:
-                    $ref: "#/components/schemas/User"
-        "401":
-          $ref: "#/components/responses/Unauthorized"
+        "200": { description: Current account }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /users:
+    get:
+      tags: [Users]
+      summary: List accounts as an administrator
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Account list }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /users/{id}/role:
+    patch:
+      tags: [Users]
+      summary: Change an account role
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [PLAYER, HOST, ADMIN] }
+      responses:
+        "200": { description: Role changed }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /question-sets:
+    get:
+      tags: [Question Sets]
+      summary: List owned question sets with pagination
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [question_set_id, title, description] }
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200": { description: Paginated question-set list }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Question Sets]
+      summary: Create a question set
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 100 }
+                description: { type: string, nullable: true }
+      responses:
+        "201": { description: Question set created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /question-sets/{id}:
+    get:
+      tags: [Question Sets]
+      summary: Read one question set
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: include
+          in: query
+          schema: { type: string, enum: [questions] }
+      responses:
+        "200": { description: Question set }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Question Sets]
+      summary: Update an owned question set
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, minLength: 1, maxLength: 100 }
+                description: { type: string, nullable: true }
+      responses:
+        "200": { description: Question set updated }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Question Sets]
+      summary: Delete an owned question set
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Question set deleted }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /question-sets/{id}/cover:
+    put:
+      tags: [Question Sets]
+      summary: Upload a PNG or JPEG cover
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [cover]
+              properties:
+                cover: { type: string, format: binary }
+      responses:
+        "200": { description: Cover uploaded }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "413": { description: File is larger than 1 MB }
+  /question-sets/{id}/questions:
+    get:
+      tags: [Questions]
+      summary: List questions in an owned set
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Question list }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Questions]
+      summary: Create a question with exactly one correct choice
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_text, choices]
+              properties:
+                question_text: { type: string }
+                choices:
+                  type: array
+                  minItems: 4
+                  maxItems: 4
+                  items:
+                    type: object
+                    required: [text, is_correct]
+                    properties:
+                      text: { type: string }
+                      is_correct: { type: boolean }
+      responses:
+        "201": { description: Question created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /question-sets/{id}/questions/{questionId}:
+    patch:
+      tags: [Questions]
+      summary: Update a question
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: questionId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Question updated }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Questions]
+      summary: Delete a question
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: questionId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Question deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sessions:
+    post:
+      tags: [Gameplay]
+      summary: Create a game session
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_set_id]
+              properties:
+                question_set_id: { type: integer }
+                time_limit: { type: integer, minimum: 1, maximum: 3600, default: 20 }
+      responses:
+        "201": { description: Session created }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /sessions/{code}/join:
+    post:
+      tags: [Gameplay]
+      summary: Join a waiting game
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9]{6}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname]
+              properties:
+                nickname: { type: string, minLength: 1, maxLength: 50 }
+      responses:
+        "201": { description: Player seated }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sessions/{code}:
+    patch:
+      tags: [Gameplay]
+      summary: Start, advance or close a game
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [WAITING, RUNNING, CLOSED] }
+                current_position: { type: integer, minimum: 1 }
+      responses:
+        "200": { description: Session changed }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sessions/{code}/question:
+    get:
+      tags: [Gameplay]
+      summary: Read the current question without is_correct
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Current question and choices }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sessions/{code}/answers:
+    post:
+      tags: [Gameplay]
+      summary: Submit a timed answer
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id]
+              properties:
+                question_id: { type: integer }
+                choice_id: { type: integer, minimum: 0, maximum: 3 }
+                choice_index: { type: integer, minimum: 0, maximum: 3 }
+      responses:
+        "201": { description: Answer scored }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sessions/{code}/leaderboard:
+    get:
+      tags: [Gameplay]
+      summary: Read the leaderboard
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200": { description: Ranked players }
+        "404": { $ref: "#/components/responses/NotFound" }
