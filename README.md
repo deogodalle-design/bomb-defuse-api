@@ -54,7 +54,7 @@ npm run dev
 | DB_NAME | your_game_slug | Database name: your game slug, with underscores |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
-| HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| HUB_API_KEY | 64-character hex | Key the Library Game Hub sends to read results. Generate it locally and set the same value in Render. |
 | JWT_SECRET | 64-character random hex | Signs login tokens. Never commit the real value. |
 | JWT_EXPIRES_IN | 1h | Login token lifetime. |
 | CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
